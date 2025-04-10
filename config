@@ -15,7 +15,7 @@ exec --no-startup-id dex --autostart --environment i3
 
 # lock screen after 20 min
 exec --no-startup-id xautolock -time 20 -locker 'i3lock' &
-exec /bin/suspend.sh
+exec --no-startup-id suspend
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
@@ -68,10 +68,10 @@ bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
 # move focused window
-bindsym $mod+Shift+k move up
-bindsym $mod+Shift+j move down
-bindsym $mod+Shift+l move right
 bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
 
 # alternatively, you can use the cursor keys:
 bindsym $mod+Shift+Left move left
@@ -111,7 +111,6 @@ set $fm DP-4
 set $sm DP-0.2
 set $tm DP-0.1
 
-
 set $ws1 "1"
 set $ws2 "2"
 set $ws3 "3"
@@ -120,8 +119,8 @@ set $ws5 "5"
 set $ws6 "6"
 set $ws7 "7"
 set $ws8 "8"
-set $ws9 "9"
 set $ws10 "10"
+set $ws9 "9"
 
 # switch to workspace
 bindsym $mod+1 workspace number $ws1
@@ -144,7 +143,7 @@ bindsym $mod+Shift+5 move container to workspace number $ws5
 bindsym $mod+Shift+6 move container to workspace number $ws6
 bindsym $mod+Shift+7 move container to workspace number $ws7
 bindsym $mod+Shift+8 move container to workspace number $ws8
-bindsym $mod+Shit+9 move container to workspace number $ws9
+bindsym $mod+Shift+9 move container to workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws10
 
 workspace $ws1  output $fm
@@ -160,7 +159,7 @@ workspace $ws10 output $tm
 
 # reload the configuration file
 bindsym $mod+Shift+c reload
-# restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
+# restart i3 in place (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
 bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
@@ -216,9 +215,6 @@ bindsym $mod+shift+x exec i3lock
 # monitor config
 exec_always xrandr --output DP-0.1 --primary --mode 1920x1080 --pos 1920x195 --rotate normal --output DP-0.2 --mode 1920x1080 --pos 0x0 --rotate normal --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 0x1080 --rotate normal --output HDMI-0 --off
 
-# keyboard config
-exec --no-startup-id "setxkbmap -layout de,ara -option 'grp:caps_toggle'"
-
 # manage logout suspend etc..
 set $mode_system System (l) lock, (e) logout, (s) suspend, (h) hibernate, (r) reboot, (Shift+s) shutdown
 mode "$mode_system" {
@@ -248,5 +244,10 @@ bindsym Ctrl+Shift+Print exec --no-startup-id maim --format=png --select | xclip
 
 ## keyboard setting
 # exec_always --no-startup-id /usr/bin/setxkbmap -layout de,ar -option 'grp:alt_shift_toggle' -option 'grp:caps_toggle' -option 'caps:none'
-# exec --no-startup-id sleep 1 && /bin/set_keyboard.sh
-exec --no-startup-id systemctl --user start set_keyboard.service
+exec --no-startup-id bash -c '/usr/local/bin/set_keyboard &'
+
+# assign apps to a specific workspace
+assign [class="phpstorm"] $ws5
+
+# run apps shortcuts
+bindsym $mod+c exec google-chrome
