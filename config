@@ -105,11 +105,14 @@ bindsym $mod+a focus parent
 # focus the child container
 #bindsym $mod+d focus child
 
+# turn off the screen for sleeping
+bindsym $mod+Shift+z exec --no-startup-id xset dpms force off
+
 # Define names for default workspaces for which we configure key bindings later on.
 # We use variables to avoid repeating the names in multiple places.
-set $fm DP-4
+set $tm DP-4
 set $sm DP-0.2
-set $tm DP-0.1
+set $fm DP-0.1
 
 set $ws1 "1"
 set $ws2 "2"
@@ -119,8 +122,8 @@ set $ws5 "5"
 set $ws6 "6"
 set $ws7 "7"
 set $ws8 "8"
-set $ws10 "10"
 set $ws9 "9"
+set $ws10 "10"
 
 # switch to workspace
 bindsym $mod+1 workspace number $ws1
@@ -148,12 +151,12 @@ bindsym $mod+Shift+0 move container to workspace number $ws10
 
 workspace $ws1  output $fm
 workspace $ws2  output $fm
-workspace $ws3  output $sm
-workspace $ws4  output $sm
+workspace $ws3  output $fm
+workspace $ws4  output $fm
 workspace $ws5  output $sm
 workspace $ws6  output $sm
-workspace $ws7  output $tm
-workspace $ws8  output $tm
+workspace $ws7  output $sm
+workspace $ws8  output $sm
 workspace $ws9  output $tm
 workspace $ws10 output $tm
 
@@ -213,7 +216,7 @@ bar {
 bindsym $mod+shift+x exec i3lock
 
 # monitor config
-exec_always xrandr --output DP-0.1 --primary --mode 1920x1080 --pos 1920x195 --rotate normal --output DP-0.2 --mode 1920x1080 --pos 0x0 --rotate normal --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 0x1080 --rotate normal --output HDMI-0 --off
+exec_always xrandr --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 2173x477 --rotate normal --output HDMI-0 --off --output DP-0.1 --primary --mode 1920x1080 --pos 0x1080 --rotate normal --output DP-0.2 --mode 1920x1080 --pos 0x0 --rotate normal
 
 # manage logout suspend etc..
 set $mode_system System (l) lock, (e) logout, (s) suspend, (h) hibernate, (r) reboot, (Shift+s) shutdown
