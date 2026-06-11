@@ -235,15 +235,8 @@ mode "$mode_system" {
 bindsym $mod+Pause mode "$mode_system"
 bindsym $mod+$alt+p mode "$mode_system"
 
-##  Screenshots in files
-bindsym Print exec --no-startup-id maim --format=png "/home/$USER/Pictures//Screenshots/$(date -u +'%Y%m%d-%H%M%SZ')-all.png"
-bindsym $mod+Print exec --no-startup-id maim --format=png --window $(xdotool getactivewindow) "/home/$USER/Pictures//Screenshots/$(date -u +'%Y%m%d-%H%M%SZ')-current.png"
-bindsym Shift+Print exec --no-startup-id maim --format=png --select "/home/$USER/Pictures//Screenshots/$(date -u +'%Y%m%d-%H%M%SZ')-selected.png"
-
-## Screenshots in clipboards
-bindsym Ctrl+Print exec --no-startup-id maim --format=png | xclip -selection clipboard -t image/png
-bindsym Ctrl+$mod+Print exec --no-startup-id maim --format=png --window $(xdotool getactivewindow) | xclip -selection clipboard -t image/png
-bindsym Ctrl+Shift+Print exec --no-startup-id maim --format=png --select | xclip -selection clipboard -t image/png
+## Screenshot selected area, save it, and copy it to clipboard
+bindsym $mod+Shift+s exec --no-startup-id mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
 
 ## keyboard setting
 # exec_always --no-startup-id /usr/bin/setxkbmap -layout de,ar -option 'grp:alt_shift_toggle' -option 'grp:caps_toggle' -option 'caps:none'
