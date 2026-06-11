@@ -15,7 +15,8 @@ exec --no-startup-id dex --autostart --environment i3
 
 # lock screen after 20 min
 exec --no-startup-id xautolock -time 20 -locker 'i3lock' &
-exec --no-startup-id suspend
+# Disabled: this starts xidlehook and auto-suspends the session after idle time.
+# exec --no-startup-id suspend
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
@@ -216,7 +217,7 @@ bar {
 bindsym $mod+shift+x exec i3lock
 
 # monitor config
-exec_always xrandr --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 2173x477 --rotate normal --output HDMI-0 --off --output DP-0.1 --primary --mode 1920x1080 --pos 0x1080 --rotate normal --output DP-0.2 --mode 1920x1080 --pos 0x0 --rotate normal
+exec_always xrandr --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 2173x477 --rotate normal --output HDMI-0 --off --output DP-0.1 --primary --mode 1920x1080 --pos 0x1080 --rotate normal --output DP-0.2 --mode 1920x1080 --rate 60 --pos 0x0 --rotate normal
 
 # manage logout suspend etc..
 set $mode_system System (l) lock, (e) logout, (s) suspend, (h) hibernate, (r) reboot, (Shift+s) shutdown
@@ -241,9 +242,6 @@ bindsym $mod+Shift+s exec --no-startup-id mkdir -p "$HOME/Pictures/Screenshots" 
 ## keyboard setting
 # exec_always --no-startup-id /usr/bin/setxkbmap -layout de,ar -option 'grp:alt_shift_toggle' -option 'grp:caps_toggle' -option 'caps:none'
 exec --no-startup-id bash -c '/usr/local/bin/set_keyboard &'
+exec_always --no-startup-id ./scripts/low-battary.sh
 
-# assign apps to a specific workspace
-assign [class="phpstorm"] $ws5
-
-# run apps shortcuts
-bindsym $mod+c exec google-chrome
+exec_always --no-startup-id sh -c "sleep 1; /usr/bin/setxkbmap -layout de,ar -option grp:alt_shift_toggle"

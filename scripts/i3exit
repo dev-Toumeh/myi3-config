@@ -1,0 +1,33 @@
+#!/bin/bash
+
+if [ -z "$1" ]; then
+    echo "Usage: i3exit {lock|logout|suspend|hibernate|reboot|shutdown}"
+    exit 1
+fi
+
+case "$1" in
+    lock)
+        i3lock -c 000000
+        ;;
+    logout)
+        i3-msg exit
+        ;;
+    suspend)
+        i3lock -c 000000 && systemctl suspend
+        ;;
+    hibernate)
+        i3lock -c 000000 && systemctl hibernate
+        ;;
+    reboot)
+        systemctl reboot
+        ;;
+    shutdown)
+        systemctl poweroff
+        ;;
+    *)
+        echo "Invalid option: $1"
+        echo "Usage: i3exit {lock|logout|suspend|hibernate|reboot|shutdown}"
+        exit 2
+        ;;
+esac
+
