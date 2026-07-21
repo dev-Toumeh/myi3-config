@@ -13,10 +13,8 @@ font pango:system San Francisco Display 8
 # https://wiki.archlinux.org/index.php/XDG_Autostart
 exec --no-startup-id dex --autostart --environment i3
 
-# lock screen after 20 min
-exec --no-startup-id xautolock -time 20 -locker 'i3lock' &
-# Disabled: this starts xidlehook and auto-suspends the session after idle time.
-# exec --no-startup-id suspend
+# Lock after 20 min idle, then suspend 5 min later if still locked.
+exec_always --no-startup-id /bin/sh -c "/usr/bin/pkill -x xautolock; /usr/bin/pkill -x xidlehook; exec /usr/bin/xautolock -time 20 -detectsleep -locker ~/.config/i3/scripts/lock-and-suspend"
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
