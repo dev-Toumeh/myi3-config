@@ -3,7 +3,7 @@ set $alt Mod1
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
-font pango:system San Francisco Display 8
+font pango:system San Francisco Display 9
 
 # This font is widely installed, provides lots of unicode glyphs, right-to-left
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
@@ -39,6 +39,15 @@ floating_modifier $mod
 # or left-clicking anywhere into the window while holding the floating modifier.
 tiling_drag modifier titlebar
 
+# modern spacing and borders
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders smart
+smart_borders on
+smart_gaps on
+gaps inner 8
+gaps outer 4
+
 # start a terminal
 bindsym $mod+Return exec i3-sensible-terminal
 
@@ -46,7 +55,8 @@ bindsym $mod+Return exec i3-sensible-terminal
 bindsym $mod+Shift+q kill
 
 # start dmenu (a program launcher)
-bindsym $mod+d exec rofi -show run -lines 3 -eh 2 -width 100 -padding 800 -opacity "85" -bw 0 -bc "$bg-color" -bg "$bg-color" -fg "$text-color" -hlbg "$bg-color" -hlfg "#9575cd" -font "System San Francisco Display 18"
+bindsym $mod+d exec --no-startup-id env PATH=/home/naseem91/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rofi -show drun -show-icons
+bindsym $mod+Shift+d exec --no-startup-id env PATH=/home/naseem91/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rofi -show run
 
 # A more modern dmenu replacement is rofi:
 # bindcode $mod+40 exec "rofi -modi drun,run -show drun"
@@ -188,26 +198,35 @@ bindsym $mod+r mode "resize"
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
 
-set $bg-color 	         #2f343f
-set $inactive-bg-color   #2f343f
-set $text-color          #f3f4f5
-set $inactive-text-color #676E7D
-set $urgent-bg-color     #E53935
+set $bg-color            #101318
+set $surface-color       #171b22
+set $inactive-bg-color   #252a34
+set $accent-color        #7aa2f7
+set $accent-alt-color    #2ac3de
+set $text-color          #f4f6fb
+set $inactive-text-color #8b95a7
+set $urgent-bg-color     #f7768e
 
 # window colors
 #                       border              background         text                 indicator
-client.focused          #ffffff             $bg-color          $text-color           #ffffff 
-client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color #00000000
-client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color #00000000
-client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color          #00000000
+client.focused          $accent-color       $surface-color     $text-color          $accent-alt-color
+client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color $inactive-bg-color
+client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color $inactive-bg-color
+client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color          $urgent-bg-color
 
 bar {
+        position bottom
+        tray_output primary
+        separator_symbol " "
         status_command  SCRIPT_DIR=~/.config/i3/scripts  i3blocks -c ~/.config/i3/i3blocks.conf
         colors {
           background $bg-color
+          statusline $text-color
+          separator  $inactive-bg-color
           #                  border             background         text
-          focused_workspace  $bg-color          $bg-color          $text-color
-          inactive_workspace $inactive-bg-color $inactive-bg-color $inactive-text-color
+          focused_workspace  $accent-color      $accent-color      $bg-color
+          active_workspace   $surface-color     $surface-color     $text-color
+          inactive_workspace $bg-color          $bg-color          $inactive-text-color
           urgent_workspace   $urgent-bg-color   $urgent-bg-color   $text-color
        }
 }
