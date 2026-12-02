@@ -1,0 +1,32 @@
+#!/bin/sh
+
+# i3blocks microphone control for the current default PulseAudio/PipeWire source.
+# Left click: mute/unmute. Right click: open input-device settings.
+# Scroll: adjust microphone input volume.
+
+case "${BLOCK_BUTTON:-}" in
+    1) pactl set-source-mute @DEFAULT_SOURCE@ toggle ;;
+    3) setsid -f pavucontrol --tab=4 >/dev/null 2>&1 ;;
+    4) pactl set-source-volume @DEFAULT_SOURCE@ +5% ;;
+    5) pactl set-source-volume @DEFAULT_SOURCE@ -5% ;;
+esac
+
+mute=$(pactl get-source-mute @DEFAULT_SOURCE@ 2>/dev/null) || {
+    echo "MIC unavailable"
+    echo "MIC ?"
+    echo "#f7768e"
+    exit 0
+}
+
+volume=$(pactl get-source-volume @DEFAULT_SOURCE@ 2>/dev/null |
+    sed -n 's/.*\/ *\([0-9][0-9]*%\).*/\1/p' | head -n 1)
+
+if [ "$mute" = "Mute: yes" ]; then
+    echo "MIC muted"
+    echo "MIC off"
+    echo "#f7768e"
+else
+    echo "MIC ${volume:-on}"
+    echo "MIC on"
+    echo "#9ece6a"
+fi
