@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+/usr/bin/i3lock -n &
+lock_pid=$!
+
+sleep 300
+
+if kill -0 "$lock_pid" 2>/dev/null; then
+    /usr/bin/systemctl suspend
+fi

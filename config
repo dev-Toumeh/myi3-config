@@ -19,18 +19,13 @@ exec_always --no-startup-id /bin/sh -c "/usr/bin/pkill -x xautolock; /usr/bin/pk
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
 exec --no-startup-id nm-applet
+exec --no-startup-id systemctl --user stop dunst.service && exec /usr/lib/x86_64-linux-gnu/xfce4/notifyd/xfce4-notifyd
 
-# Use pactl to adjust volume in PulseAudio.
-#set $refresh_i3status killall -SIGUSR1 i3status
-bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
-bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
-bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
-bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
-
-#bindsym Fn+F3 exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
-#bindsym Fn+F2 exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
-#bindsym Fn+F4 exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
-#bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+# Audio keys use the same devices and limits as the bar controls.
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/i3/scripts/audio-control sink 10%+
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/i3/scripts/audio-control sink 10%-
+bindsym XF86AudioMute exec --no-startup-id ~/.config/i3/scripts/audio-control sink toggle
+bindsym XF86AudioMicMute exec --no-startup-id ~/.config/i3/scripts/audio-control source toggle
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -53,6 +48,9 @@ bindsym $mod+Return exec i3-sensible-terminal
 
 # kill focused window
 bindsym $mod+Shift+q kill
+
+# close a window by middle-clicking anywhere inside it
+bindsym --whole-window button2 kill
 
 # start dmenu (a program launcher)
 bindsym $mod+d exec --no-startup-id env PATH=/home/naseem91/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rofi -show drun -show-icons
@@ -108,6 +106,14 @@ bindsym $mod+Shift+space floating toggle
 # change focus between tiling / floating windows
 bindsym $mod+space focus mode_toggle
 
+# Minimize a focused window to the scratchpad and restore it later.
+# Useful for LocalSend: Mod+Shift+- hides it; Mod+- shows it again.
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# Keep LocalSend attached to the scratchpad so its bar button can toggle it.
+for_window [class="^Org\.localsend\.localsend_app$"] floating enable, move scratchpad
+
 # focus the parent container
 bindsym $mod+a focus parent
 
@@ -135,6 +141,8 @@ set $ws9 "9"
 set $ws10 "10"
 
 # switch to workspace
+bindsym Ctrl+Left workspace prev
+bindsym Ctrl+Right workspace next
 bindsym $mod+1 workspace number $ws1
 bindsym $mod+2 workspace number $ws2
 bindsym $mod+3 workspace number $ws3
@@ -216,9 +224,14 @@ client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color      
 
 bar {
         position bottom
+        padding 4px 0px 4px 8px
+        tray_padding 7px
         tray_output primary
+        tray_output $tm
+        tray_output $fm
+        tray_output $sm
         separator_symbol " "
-        status_command  SCRIPT_DIR=~/.config/i3/scripts  i3blocks -c ~/.config/i3/i3blocks.conf
+        status_command export SCRIPT_DIR="$HOME/.config/i3/scripts" && exec i3blocks -c "$HOME/.config/i3/i3blocks.conf"
         colors {
           background $bg-color
           statusline $text-color
@@ -257,8 +270,6 @@ bindsym $mod+$alt+p mode "$mode_system"
 bindsym $mod+Shift+s exec --no-startup-id mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
 
 ## keyboard setting
-# exec_always --no-startup-id /usr/bin/setxkbmap -layout de,ar -option 'grp:alt_shift_toggle' -option 'grp:caps_toggle' -option 'caps:none'
-exec --no-startup-id bash -c '/usr/local/bin/set_keyboard &'
+bindsym --release Ctrl+space exec --no-startup-id /usr/bin/python3 ~/.config/i3/scripts/keyboard_layout.py
+exec --no-startup-id /usr/bin/setxkbmap -layout de,ar -option '' -option grp:alt_shift_toggle
 exec_always --no-startup-id ./scripts/low-battary.sh
-
-exec_always --no-startup-id sh -c "sleep 1; /usr/bin/setxkbmap -layout de,ar -option grp:alt_shift_toggle"

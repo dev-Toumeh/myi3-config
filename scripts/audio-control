@@ -1,0 +1,55 @@
+#!/bin/sh
+
+export LC_ALL=C
+
+case "$1" in
+    sink) device=@DEFAULT_AUDIO_SINK@; label=VOL; refresh=10 ;;
+    source) device=@DEFAULT_AUDIO_SOURCE@; label=MIC; refresh=11 ;;
+    *) exit 2 ;;
+esac
+
+change_volume() {
+    wpctl set-volume --limit 1.0 "$device" "$1"
+}
+
+if [ "$2" != bar ]; then
+    case "$2" in
+        toggle) wpctl set-mute "$device" toggle || exit $? ;;
+        10%+|10%-) change_volume "$2" || exit $? ;;
+        *) exit 2 ;;
+    esac
+    pkill "-RTMIN+$refresh" -u "$(id -u)" -x i3blocks
+    exit 0
+fi
+
+case "$1:${BLOCK_BUTTON:-}" in
+    sink:1) setsid -f pavucontrol >/dev/null 2>&1 ;;
+    source:3) setsid -f pavucontrol --tab=4 >/dev/null 2>&1 ;;
+    sink:3|source:1) wpctl set-mute "$device" toggle ;;
+    *:4|*:5)
+        if [ "$BLOCK_BUTTON" = 4 ]; then
+            change_volume 5%+
+        else
+            change_volume 5%-
+        fi
+        if [ "$1" = sink ]; then
+            wpctl set-mute "$device" 0
+        fi
+        ;;
+esac
+
+if ! volume=$(wpctl get-volume "$device" 2>/dev/null); then
+    printf '%s unavailable\n%s ?\n#f7768e\n' "$label" "$label"
+    exit 0
+fi
+
+case "$volume" in
+    *'[MUTED]') printf '%s muted\n%s off\n#f7768e\n' "$label" "$label" ;;
+    *)
+        percent=$(printf '%s\n' "$volume" | awk '/^Volume:/ { printf "%.0f", $2 * 100 }')
+        printf '%s %s%%\n' "$label" "$percent"
+        if [ "$1" = source ]; then
+            printf 'MIC %s%%\n#9ece6a\n' "$percent"
+        fi
+        ;;
+esac
