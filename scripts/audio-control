@@ -3,7 +3,7 @@
 export LC_ALL=C
 
 case "$1" in
-    sink) device=@DEFAULT_AUDIO_SINK@; label=VOL; refresh=10 ;;
+    sink) device=@DEFAULT_AUDIO_SINK@; label=Audio; refresh=10 ;;
     source) device=@DEFAULT_AUDIO_SOURCE@; label=MIC; refresh=11 ;;
     *) exit 2 ;;
 esac
@@ -23,7 +23,14 @@ if [ "$2" != bar ]; then
 fi
 
 case "$1:${BLOCK_BUTTON:-}" in
-    sink:1) setsid -f pavucontrol >/dev/null 2>&1 ;;
+    sink:1)
+        if speaker=$(xdotool search --onlyvisible --class '^audio-output$' | head -n 1) &&
+            [ -n "$speaker" ]; then
+            xdotool click --window "$speaker" 1
+        else
+            setsid -f pavucontrol --tab=3 >/dev/null 2>&1
+        fi
+        ;;
     source:3) setsid -f pavucontrol --tab=4 >/dev/null 2>&1 ;;
     sink:3|source:1) wpctl set-mute "$device" toggle ;;
     *:4|*:5)
@@ -43,13 +50,9 @@ if ! volume=$(wpctl get-volume "$device" 2>/dev/null); then
     exit 0
 fi
 
-case "$volume" in
-    *'[MUTED]') printf '%s muted\n%s off\n#f7768e\n' "$label" "$label" ;;
-    *)
-        percent=$(printf '%s\n' "$volume" | awk '/^Volume:/ { printf "%.0f", $2 * 100 }')
-        printf '%s %s%%\n' "$label" "$percent"
-        if [ "$1" = source ]; then
-            printf 'MIC %s%%\n#9ece6a\n' "$percent"
-        fi
-        ;;
+percent=$(printf '%s\n' "$volume" | awk '/^Volume:/ { printf "%.0f", $2 * 100 }')
+case "$1:$volume" in
+    source:*'[MUTED]') printf 'MIC muted\nMIC off\n#f7768e\n' ;;
+    source:*) printf 'MIC %s%%\nMIC %s%%\n#9ece6a\n' "$percent" "$percent" ;;
+    sink:*) printf '%s%%\n' "$percent" ;;
 esac

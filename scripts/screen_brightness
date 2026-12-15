@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+set -u
+
+STATE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/i3"
+STATE_FILE="$STATE_DIR/screen-brightness"
+OUTPUT="${BRIGHTNESS_OUTPUT:-DP-4}"
+STEP="${BRIGHTNESS_STEP:-5}"
+mkdir -p "$STATE_DIR"
+
+if [[ -r "$STATE_FILE" ]] && [[ "$(<"$STATE_FILE")" =~ ^[0-9]+$ ]]; then
+    level="$(<"$STATE_FILE")"
+else
+    level=100
+fi
+
+case "${BLOCK_BUTTON:-}" in
+    1)
+        if (( level >= 100 )); then level=30; else level=100; fi
+        ;;
+    3)
+        level=100
+        ;;
+    4)
+        level=$((level + STEP))
+        ;;
+    5)
+        level=$((level - STEP))
+        ;;
+esac
+
+(( level < 10 )) && level=10
+(( level > 100 )) && level=100
+
+printf '%s\n' "$level" >"$STATE_FILE"
+/usr/bin/xrandr --output "$OUTPUT" --brightness "$(awk -v n="$level" 'BEGIN { printf "%.2f", n / 100 }')" >/dev/null 2>&1 || true
+
+printf '☀ %s%%\n' "$level"

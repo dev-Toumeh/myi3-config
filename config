@@ -19,6 +19,8 @@ exec_always --no-startup-id /bin/sh -c "/usr/bin/pkill -x xautolock; /usr/bin/pk
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
 exec --no-startup-id nm-applet
+exec --no-startup-id /usr/bin/python3 ~/.config/i3/scripts/battery/tray.py
+exec --no-startup-id ~/.config/i3/scripts/pasystray
 exec --no-startup-id systemctl --user stop dunst.service && exec /usr/lib/x86_64-linux-gnu/xfce4/notifyd/xfce4-notifyd
 
 # Audio keys use the same devices and limits as the bar controls.
@@ -26,6 +28,7 @@ bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/i3/scripts/audio-con
 bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/i3/scripts/audio-control sink 10%-
 bindsym XF86AudioMute exec --no-startup-id ~/.config/i3/scripts/audio-control sink toggle
 bindsym XF86AudioMicMute exec --no-startup-id ~/.config/i3/scripts/audio-control source toggle
+bindsym $mod+Shift+a exec --no-startup-id pavucontrol --tab=3
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -224,14 +227,14 @@ client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color      
 
 bar {
         position bottom
-        padding 4px 0px 4px 8px
+        padding 5px 0px 5px 8px
         tray_padding 7px
         tray_output primary
         tray_output $tm
         tray_output $fm
         tray_output $sm
         separator_symbol " "
-        status_command export SCRIPT_DIR="$HOME/.config/i3/scripts" && exec i3blocks -c "$HOME/.config/i3/i3blocks.conf"
+        status_command exec env SCRIPT_DIR="$HOME/.config/i3/scripts" i3blocks -c "$HOME/.config/i3/i3blocks.conf"
         colors {
           background $bg-color
           statusline $text-color
@@ -266,10 +269,17 @@ mode "$mode_system" {
 bindsym $mod+Pause mode "$mode_system"
 bindsym $mod+$alt+p mode "$mode_system"
 
-## Screenshot selected area, save it, and copy it to clipboard
-bindsym $mod+Shift+s exec --no-startup-id mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
+## Save screenshots and copy them to the clipboard.
+set $capture_area mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
+set $capture_full mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-full.png" && maim --format=png "$file" && xclip -selection clipboard -t image/png "$file"
+bindsym --release Print exec --no-startup-id $capture_full
+bindsym --release Shift+Print exec --no-startup-id $capture_area
+bindsym --release $mod+F10 exec --no-startup-id $capture_area
+bindsym --release $mod+Shift+F10 exec --no-startup-id sleep 5 && $capture_full
+bindsym --release $alt+Shift+4 exec --no-startup-id $capture_area
+bindsym $alt+Shift+5 exec --no-startup-id xdotool search --onlyvisible --class '^(obs|com\.obsproject\.Studio)$' windowactivate || /usr/bin/obs
 
 ## keyboard setting
 bindsym --release Ctrl+space exec --no-startup-id /usr/bin/python3 ~/.config/i3/scripts/keyboard_layout.py
-exec --no-startup-id /usr/bin/setxkbmap -layout de,ar -option '' -option grp:alt_shift_toggle
+exec --no-startup-id /usr/bin/setxkbmap -layout de,ar -option ''
 exec_always --no-startup-id ./scripts/low-battary.sh

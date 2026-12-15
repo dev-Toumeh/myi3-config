@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/i3"
+source_file="$source_dir/pasystray-tray-id.c"
+library="$cache_dir/pasystray-tray-id.so"
+
+if [ ! -f "$library" ] || [ "$source_file" -nt "$library" ]; then
+    mkdir -p "$cache_dir"
+    temporary=$(mktemp "$cache_dir/pasystray-tray-id.XXXXXX")
+    trap 'rm -f -- "$temporary"' EXIT
+    cc -Wall -Wextra -fPIC -shared -o "$temporary" "$source_file" -ldl
+    mv -f -- "$temporary" "$library"
+    trap - EXIT
+fi
+
+cd "$HOME/.local/opt/pasystray"
+LD_PRELOAD="$library${LD_PRELOAD:+:$LD_PRELOAD}" exec ./usr/bin/pasystray \
+    --volume-max=100 --notify=none --symbolic-icons

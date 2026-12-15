@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 from textwrap import fill, shorten
 
 from bar_popup import GLib, Gtk, show_menu
@@ -50,5 +51,13 @@ def add_notifications(menu):
         menu.append(Gtk.MenuItem(label="\n".join(lines)))
 
 
+def populate_menu(menu):
+    add_notifications(menu)
+    menu.append(Gtk.SeparatorMenuItem())
+    settings = Gtk.MenuItem(label="Notification Settings")
+    settings.connect("activate", lambda _: subprocess.Popen(["xfce4-notifyd-config"], start_new_session=True))
+    menu.append(settings)
+
+
 if __name__ == "__main__":
-    show_menu("i3-notifications", "Recent notifications", add_notifications)
+    show_menu("i3-notifications", "Recent notifications", populate_menu)

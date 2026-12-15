@@ -17,6 +17,7 @@ def show_menu(name, title, populate):
         except BlockingIOError:
             return
 
+        loop = GLib.MainLoop()
         GLib.set_prgname(name)
         menu = Gtk.Menu()
         menu.set_reserve_toggle_size(False)
@@ -25,7 +26,8 @@ def show_menu(name, title, populate):
         menu.append(heading)
         menu.append(Gtk.SeparatorMenuItem())
         populate(menu)
-        menu.connect("deactivate", lambda _: Gtk.main_quit())
+        menu.connect("deactivate", lambda _: loop.quit())
+        menu.connect("unmap", lambda _: loop.quit())
         menu.show_all()
 
         pointer = Gdk.Display.get_default().get_default_seat().get_pointer()
@@ -41,8 +43,22 @@ def show_menu(name, title, populate):
         event = Gdk.Event.new(Gdk.EventType.BUTTON_PRESS)
         event.window = root
         event.set_device(pointer)
-        event.button = 1
+        event.button = int(os.environ.get("BLOCK_BUTTON", 1))
         event.x_root = x
         event.y_root = y
-        menu.popup_at_rect(root, anchor, Gdk.Gravity.NORTH_EAST, Gdk.Gravity.SOUTH_EAST, event)
-        Gtk.main()
+
+        def open_menu():
+            menu.popup_at_rect(root, anchor, Gdk.Gravity.NORTH_EAST, Gdk.Gravity.SOUTH_EAST, event)
+            return GLib.SOURCE_REMOVE
+
+        def check_visibility():
+            window = menu.get_window()
+            if menu.get_mapped() and window is not None and window.is_viewable():
+                return GLib.SOURCE_CONTINUE
+            loop.quit()
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(open_menu)
+        GLib.timeout_add(300, check_visibility)
+        loop.run()
+        menu.destroy()
