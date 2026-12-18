@@ -4,6 +4,10 @@ My personal [i3](https://i3wm.org/) setup for Debian: a dark theme with gaps, a 
 built on [i3blocks](https://github.com/vivien/i3blocks), a German/Arabic keyboard switcher,
 screenshots, audio controls, auto-lock and three-monitor workspaces.
 
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="Desktop with the i3 bar" width="800">
+</p>
+
 ## Installation
 
 ```sh
