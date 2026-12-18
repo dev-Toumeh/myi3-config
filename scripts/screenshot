@@ -1,0 +1,17 @@
+#!/bin/sh
+# Save a screenshot and copy it to the clipboard.
+# Usage: screenshot full|area
+# Folder: $SCREENSHOT_DIR, default ~/Pictures/Screenshots.
+set -e
+
+dir="${SCREENSHOT_DIR:-$HOME/Pictures/Screenshots}"
+case "$1" in
+    full) suffix=full; select= ;;
+    area) suffix=selected; select=--select ;;
+    *) echo "usage: $0 full|area" >&2; exit 2 ;;
+esac
+
+mkdir -p "$dir"
+file="$dir/$(date -u +%Y%m%d-%H%M%SZ)-$suffix.png"
+maim --format=png $select "$file"
+xclip -selection clipboard -t image/png "$file"

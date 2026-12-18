@@ -45,13 +45,19 @@ defined with `set` inside `config.local` are **not** visible in `config`. Put co
 directives (`exec`, `workspace ... output ...`, `bindsym ...`) there, not variables
 meant for the main file.
 
+A related i3 rule: a variable whose value contains another i3 variable is not
+expanded reliably. Use i3 variables directly in the command, or move logic into a
+script in `scripts/`.
+
+Screenshots are saved to `$SCREENSHOT_DIR`, default `~/Pictures/Screenshots`
+(`scripts/screenshot`).
+
 ### Settings in `config` you may need to change
 
 | Variable / place | Default | Meaning |
 |---|---|---|
 | `$fm`, `$sm`, `$tm` | `DP-0.1`, `DP-0.2`, `DP-4` | First, second and third monitor. Workspaces 1–4, 5–8 and 9–10 go to them. `$tm` is also the output whose brightness the bar controls. |
 | `$launcher_path` | `$HOME/.local/bin:/snap/bin:...` | `PATH` used by rofi so it finds user and snap apps. |
-| `$screenshot_dir` | `$HOME/Pictures/Screenshots` | Where screenshots are saved. |
 | `$python` | `/usr/bin/python3` | Python used by the helper scripts. |
 
 On a single-monitor machine, set `$fm`, `$sm` and `$tm` to the same output name.
