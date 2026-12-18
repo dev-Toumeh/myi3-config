@@ -1,3 +1,11 @@
+# Path constants. $HOME is expanded by the shell, so nothing here is user-specific.
+# Machine-specific commands live in config.local (ignored by git), included at the end.
+set $i3_dir         $HOME/.config/i3
+set $i3_scripts     $HOME/.config/i3/scripts
+set $screenshot_dir $HOME/Pictures/Screenshots
+set $launcher_path  $HOME/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+set $python         /usr/bin/python3
+
 set $mod Mod4
 set $alt Mod1
 
@@ -14,20 +22,19 @@ font pango:system San Francisco Display 9
 exec --no-startup-id dex --autostart --environment i3
 
 # Lock after 20 min idle, then suspend 5 min later if still locked.
-exec_always --no-startup-id /bin/sh -c "/usr/bin/pkill -x xautolock; /usr/bin/pkill -x xidlehook; exec /usr/bin/xautolock -time 20 -detectsleep -locker ~/.config/i3/scripts/lock-and-suspend"
+exec_always --no-startup-id /bin/sh -c "/usr/bin/pkill -x xautolock; /usr/bin/pkill -x xidlehook; exec /usr/bin/xautolock -time 20 -detectsleep -locker $i3_scripts/lock-and-suspend"
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
 exec --no-startup-id nm-applet
-exec --no-startup-id /usr/bin/python3 ~/.config/i3/scripts/battery/tray.py
-exec --no-startup-id ~/.config/i3/scripts/pasystray
-exec --no-startup-id systemctl --user stop dunst.service && exec /usr/lib/x86_64-linux-gnu/xfce4/notifyd/xfce4-notifyd
+exec --no-startup-id $python $i3_scripts/battery/tray.py
+exec --no-startup-id $i3_scripts/pasystray
 
 # Audio keys use the same devices and limits as the bar controls.
-bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/i3/scripts/audio-control sink 10%+
-bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/i3/scripts/audio-control sink 10%-
-bindsym XF86AudioMute exec --no-startup-id ~/.config/i3/scripts/audio-control sink toggle
-bindsym XF86AudioMicMute exec --no-startup-id ~/.config/i3/scripts/audio-control source toggle
+bindsym XF86AudioRaiseVolume exec --no-startup-id $i3_scripts/audio-control sink 10%+
+bindsym XF86AudioLowerVolume exec --no-startup-id $i3_scripts/audio-control sink 10%-
+bindsym XF86AudioMute exec --no-startup-id $i3_scripts/audio-control sink toggle
+bindsym XF86AudioMicMute exec --no-startup-id $i3_scripts/audio-control source toggle
 bindsym $mod+Shift+a exec --no-startup-id pavucontrol --tab=3
 
 # Use Mouse+$mod to drag floating windows to their wanted position
@@ -56,8 +63,8 @@ bindsym $mod+Shift+q kill
 bindsym --whole-window button2 kill
 
 # start dmenu (a program launcher)
-bindsym $mod+d exec --no-startup-id env PATH=$HOME/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rofi -show drun -show-icons
-bindsym $mod+Shift+d exec --no-startup-id env PATH=$HOME/.local/bin:/snap/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin rofi -show run
+bindsym $mod+d exec --no-startup-id env PATH=$launcher_path rofi -show drun -show-icons
+bindsym $mod+Shift+d exec --no-startup-id env PATH=$launcher_path rofi -show run
 
 # A more modern dmenu replacement is rofi:
 # bindcode $mod+40 exec "rofi -modi drun,run -show drun"
@@ -234,7 +241,7 @@ bar {
         tray_output $fm
         tray_output $sm
         separator_symbol " "
-        status_command exec env SCRIPT_DIR="$HOME/.config/i3/scripts" i3blocks -c "$HOME/.config/i3/i3blocks.conf"
+        status_command exec env SCRIPT_DIR="$i3_scripts" BRIGHTNESS_OUTPUT="$tm" i3blocks -c "$i3_dir/i3blocks.conf"
         colors {
           background $bg-color
           statusline $text-color
@@ -249,8 +256,7 @@ bar {
 
 bindsym $mod+shift+x exec i3lock
 
-# monitor config
-exec_always xrandr --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 2173x477 --rotate normal --output HDMI-0 --off --output DP-0.1 --primary --mode 1920x1080 --pos 0x1080 --rotate normal --output DP-0.2 --mode 1920x1080 --rate 60 --pos 0x0 --rotate normal
+# monitor layout (xrandr) and notification daemon: see config.local
 
 # manage logout suspend etc..
 set $mode_system System (l) lock, (e) logout, (s) suspend, (h) hibernate, (r) reboot, (Shift+s) shutdown
@@ -270,8 +276,8 @@ bindsym $mod+Pause mode "$mode_system"
 bindsym $mod+$alt+p mode "$mode_system"
 
 ## Save screenshots and copy them to the clipboard.
-set $capture_area mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
-set $capture_full mkdir -p "$HOME/Pictures/Screenshots" && file="$HOME/Pictures/Screenshots/$(date -u +%Y%m%d-%H%M%SZ)-full.png" && maim --format=png "$file" && xclip -selection clipboard -t image/png "$file"
+set $capture_area mkdir -p "$screenshot_dir" && file="$screenshot_dir/$(date -u +%Y%m%d-%H%M%SZ)-selected.png" && maim --format=png --select "$file" && xclip -selection clipboard -t image/png "$file"
+set $capture_full mkdir -p "$screenshot_dir" && file="$screenshot_dir/$(date -u +%Y%m%d-%H%M%SZ)-full.png" && maim --format=png "$file" && xclip -selection clipboard -t image/png "$file"
 bindsym --release Print exec --no-startup-id $capture_full
 bindsym --release Shift+Print exec --no-startup-id $capture_area
 bindsym --release $mod+F10 exec --no-startup-id $capture_area
@@ -280,6 +286,9 @@ bindsym --release $alt+Shift+4 exec --no-startup-id $capture_area
 bindsym $alt+Shift+5 exec --no-startup-id xdotool search --onlyvisible --class '^(obs|com\.obsproject\.Studio)$' windowactivate || /usr/bin/obs
 
 ## keyboard setting
-bindsym --release Ctrl+space exec --no-startup-id /usr/bin/python3 ~/.config/i3/scripts/keyboard_layout.py
+bindsym --release Ctrl+space exec --no-startup-id $python $i3_scripts/keyboard_layout.py
 exec --no-startup-id /usr/bin/setxkbmap -layout de,ar -option ''
-exec_always --no-startup-id ./scripts/low-battary.sh
+exec_always --no-startup-id $i3_scripts/low-battary.sh
+
+# Machine-specific settings (not tracked by git). Template: config.local.example
+include config.local

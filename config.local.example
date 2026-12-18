@@ -1,0 +1,11 @@
+# Machine-specific i3 settings. Copy to config.local (ignored by git) and adjust:
+#   cp config.local.example config.local
+# This file is included at the end of config, so it can use variables
+# defined there ($fm, $sm, $tm, $i3_scripts, ...). Variables set here are
+# NOT visible in config itself (i3 limitation), so put full directives here.
+
+# Monitor layout (see `xrandr --query`).
+exec_always --no-startup-id xrandr --output DP-0 --off --output DP-1 --off --output DP-2 --off --output DP-3 --off --output DP-4 --mode 1920x1080 --pos 2173x477 --rotate normal --output HDMI-0 --off --output DP-0.1 --primary --mode 1920x1080 --pos 0x1080 --rotate normal --output DP-0.2 --mode 1920x1080 --rate 60 --pos 0x0 --rotate normal
+
+# Notification daemon (path depends on distro/architecture).
+exec --no-startup-id systemctl --user stop dunst.service && exec /usr/lib/x86_64-linux-gnu/xfce4/notifyd/xfce4-notifyd
